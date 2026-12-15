@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_bg_raven">#FF0101</color>
+    <color name="icon_bg_gecko">#D9EF4E</color>
+    <color name="icon_bg_spark">#CF3118</color>
+    <color name="icon_bg_beetle">#C7BEB1</color>
+</resources>

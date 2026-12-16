@@ -40,7 +40,9 @@ import io.github.aedev.flow.platform.DeviceFormFactorDetector
 import io.github.aedev.flow.player.GlobalPlayerState
 import io.github.aedev.flow.ui.FlowApp
 import io.github.aedev.flow.ui.IncomingLinks
+import io.github.aedev.flow.data.profile.lock.ProfileLockGate
 import io.github.aedev.flow.ui.components.applock.AppLockScreen
+import io.github.aedev.flow.ui.components.profilelock.ProfileLockScreen
 import io.github.aedev.flow.ui.components.profiles.ProfileSwitchingOverlay
 import io.github.aedev.flow.ui.components.shared.AppHaptics
 import io.github.aedev.flow.ui.components.shared.ProvideChannelGroupLabels
@@ -77,8 +79,12 @@ internal fun FlowRoot(
     // Nothing is composed until the theme is known: the splash covers the wait, and the app
     // composes once in the right theme instead of twice. The same for the app lock, so nothing
     // shows for a frame before it.
+    val lockContext = LocalContext.current.applicationContext
+    remember(lockContext) { ProfileLockGate.install(lockContext) }
     val theme = storedTheme.collectAsState().value ?: return
-    val locked = appLock.locked.collectAsState().value ?: return
+    val deviceLocked = appLock.locked.collectAsState().value ?: return
+    val profileLocked = ProfileLockGate.locked.collectAsState().value ?: return
+    val locked = deviceLocked || profileLocked
     val isInPip by GlobalPlayerState.isInPipMode.collectAsState()
 
     val context = LocalContext.current
@@ -115,7 +121,7 @@ internal fun FlowRoot(
                     report = pendingCrashLog!!,
                     onContinue = { pendingCrashLog = null },
                 )
-                if (locked) AppLockScreen(appLock)
+                if (locked) LockOverlay(deviceLocked, appLock)
             }
         }
         return
@@ -207,13 +213,22 @@ internal fun FlowRoot(
                                     },
                                 )
                             }
-                            if (showLock) AppLockScreen(appLock)
+                            if (showLock) LockOverlay(deviceLocked, appLock)
                         }
                     }
                 }
             }
         }
     }
+}
+
+/** The phone's unlock comes first; the profile's own PIN follows it. */
+@Composable
+private fun LockOverlay(
+    deviceLocked: Boolean,
+    appLock: AppLock,
+) {
+    if (deviceLocked) AppLockScreen(appLock) else ProfileLockScreen()
 }
 
 /** While locked, the app underneath stays composed but can't be read out, focused or reached. */

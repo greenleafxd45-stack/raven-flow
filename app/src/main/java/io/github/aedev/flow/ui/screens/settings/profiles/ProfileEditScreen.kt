@@ -202,6 +202,10 @@ internal fun ProfileEditScreen(
                 }
             }
         }
+        if (!isNew && existing != null) {
+            header("profile_edit.lock", R.string.profile_lock_header)
+            item("profile_edit.lock_row") { ProfileLockSection(existing.id) }
+        }
         item("profile_edit.actions") {
             ProfileEditActions(
                 deletion = profileDeletion(profileId, viewModel.runningId, state?.defaultId),

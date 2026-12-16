@@ -23,6 +23,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
@@ -31,7 +34,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.aedev.flow.R
+import io.github.aedev.flow.data.comments.filter.CommentFilterStore
 import io.github.aedev.flow.data.model.Comment
 import io.github.aedev.flow.data.model.distinctByNonBlankKey
 import kotlinx.coroutines.flow.drop
@@ -77,13 +82,19 @@ fun FlowCommentsList(
     }
     // Read here, the anchor recomposes the list only when the video crosses a comment's time.
     val reached = if (following) anchor.value else -1
+    var query by rememberSaveable { mutableStateOf("") }
+    val filters by CommentFilterStore.state.collectAsStateWithLifecycle()
     val shown =
-        remember(uniqueComments, timed, following, reached) {
-            when {
-                !timed -> uniqueComments
-                following -> revealedTimedComments(uniqueComments, reached)
-                else -> uniqueComments.asReversed()
-            }
+        remember(uniqueComments, timed, following, reached, filters, query) {
+            CommentFilterStore.visible(
+                when {
+                    !timed -> uniqueComments
+                    following -> revealedTimedComments(uniqueComments, reached)
+                    else -> uniqueComments.asReversed()
+                },
+                filters,
+                query,
+            )
         }
     val seekAndResume: (Long) -> Unit =
         remember(onSeekMs, pause) {
@@ -104,6 +115,11 @@ fun FlowCommentsList(
         modifier = modifier,
         contentPadding = contentPadding,
     ) {
+        if (!isDisabled) {
+            item(key = "comment_filters") {
+                CommentFilterBar(query = query, onQueryChange = { query = it })
+            }
+        }
         if (isLoading) {
             item(key = "loading") {
                 Column(Modifier.padding(16.dp)) {
@@ -153,6 +169,19 @@ fun FlowCommentsList(
                         isUnfolded = { threads.isUnfolded(it) },
                         onUnfold = { threads.unfold(it) },
                     )
+                }
+            }
+            if (shown.isEmpty() && !following) {
+                item(key = "no_matches") {
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillParentMaxWidth()
+                                .height(96.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(stringResource(R.string.comments_no_matches), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
             if (following) {

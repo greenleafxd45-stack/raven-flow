@@ -134,6 +134,7 @@ profile_file	flow_neuro_content_v1.json	main:data/recommendation/NeuroContentSto
 profile_file	flow_neuro_categories_v1.json	main:data/recommendation/NeuroCategoryStore.kt	PROFILE	private	Engine state.
 profile_file	flow_neuro_cowatch_v1.json	main:data/recommendation/NeuroCoWatchStore.kt	PROFILE	private	Co-watch graph from the profile's sessions.
 profile_file	flow_pulse_v1.json	main:data/recommendation/pulse/PulseTracker.kt	PROFILE	private	Raven Pulse memory of the profile's channels and topics.
+profile_file	flow_profile_locks_v1.json	main:data/profile/lock/ProfileLockStore.kt	DEVICE	-	Every profile's lock as a salted hash, so the lock screen can check any profile's PIN.
 profile_file	flow_neuro_neighbours_v1.json	main:data/recommendation/NeuroNeighbourStore.kt	PROFILE	private	Engine state.
 profile_file	flow_blocked_channel_names_v1.json	main:data/recommendation/BlockedChannelNameStore.kt	PROFILE	private	Names for the profile's blocked channels.
 profile_file	flow_music_brain_v1.json	main:data/recommendation/music/MusicBrainStorage.kt	PROFILE	private	The music brain.

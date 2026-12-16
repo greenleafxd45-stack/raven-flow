@@ -137,10 +137,14 @@ fun FlowCommentItem(
                     }
                 }
 
-                CommentAuthorRow(
-                    comment = comment,
-                    onAuthorClick = onAuthorClick,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CommentAuthorRow(
+                        comment = comment,
+                        onAuthorClick = onAuthorClick,
+                        modifier = Modifier.weight(1f),
+                    )
+                    CommentOverflowMenu(comment)
+                }
 
                 Spacer(modifier = Modifier.height(4.dp))
 

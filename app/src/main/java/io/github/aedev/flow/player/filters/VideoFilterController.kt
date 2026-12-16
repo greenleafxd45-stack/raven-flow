@@ -4,6 +4,9 @@ import android.content.Context
 import android.os.Handler
 import android.util.Log
 import androidx.annotation.OptIn
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.VideoFrameProcessingException
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import io.github.aedev.flow.data.local.PlayerPreferences
@@ -142,17 +145,35 @@ object VideoFilterController {
         scope.launch {
             ensureLoaded(context)
             val handler = Handler(player.applicationLooper)
-            state
-                .map { !it.isNeutral }
-                .distinctUntilChanged()
-                .collect { active ->
-                    handler.post {
-                        try {
-                            player.setVideoEffects(if (active) listOf(VideoFilterEffect()) else emptyList())
-                        } catch (e: Exception) {
-                            Log.e(TAG, "Failed to set video effects; playing without the filter", e)
-                        }
+            // If the GPU pass ever fails, drop the filter and keep the video playing rather than stopping it.
+            val guard =
+                object : Player.Listener {
+                    override fun onPlayerError(error: PlaybackException) {
+                        if (state.value.isNeutral) return
+                        val fromFilter = generateSequence<Throwable>(error) { it.cause }.any { it is VideoFrameProcessingException }
+                        if (!fromFilter) return
+                        Log.e(TAG, "The video filter failed on this device; turning it off", error)
+                        set(VideoFilterParams(), persist = context.applicationContext)
+                        player.setVideoEffects(emptyList())
+                        player.prepare()
                     }
                 }
+            handler.post { player.addListener(guard) }
+            try {
+                state
+                    .map { !it.isNeutral }
+                    .distinctUntilChanged()
+                    .collect { active ->
+                        handler.post {
+                            try {
+                                player.setVideoEffects(if (active) listOf(VideoFilterEffect()) else emptyList())
+                            } catch (e: Exception) {
+                                Log.e(TAG, "Failed to set video effects; playing without the filter", e)
+                            }
+                        }
+                    }
+            } finally {
+                handler.post { player.removeListener(guard) }
+            }
         }
 }

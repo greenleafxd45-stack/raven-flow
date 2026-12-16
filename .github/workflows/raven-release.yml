@@ -47,13 +47,14 @@ jobs:
         run: |
           chmod +x gradlew
           set +e
-          ./gradlew ":app:${GRADLE_TASK}" --stacktrace 2>&1 | tee build.log
+          read -ra ARGS <<< "$GRADLE_TASK"
+          ./gradlew ":app:${ARGS[0]}" "${ARGS[@]:1}" --stacktrace 2>&1 | tee build.log
           echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
 
       - name: Publish error digest
         if: always()
         run: |
-          grep -nE "^e: |FAILURE:|What went wrong|Execution failed|error:|AAPT|Unresolved reference" -A3 build.log | head -600 > /tmp/ci-errors.txt || true
+          grep -nE "^e: | FAILED|FAILURE:|What went wrong|Execution failed|error:|AAPT|Unresolved reference|AssertionError|Expected|expected" -A3 build.log | head -600 > /tmp/ci-errors.txt || true
           [ -s /tmp/ci-errors.txt ] || echo "no errors found; build code ${{ steps.build.outputs.code }}" > /tmp/ci-errors.txt
           git config user.name ci
           git config user.email ci@local

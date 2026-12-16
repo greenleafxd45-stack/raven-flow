@@ -493,6 +493,8 @@ class PlayerPreferences(
         val DEEP_FLOW_SAVE_HISTORY = booleanPreferencesKey("deep_flow_save_history")
         val DEEP_FLOW_SCROBBLE = booleanPreferencesKey("deep_flow_scrobble")
         val DEEP_FLOW_ON_SEARCH = booleanPreferencesKey("deep_flow_on_search")
+        val VIDEO_FILTER_PARAMS = stringPreferencesKey("video_filter_params")
+        val VIDEO_FILTER_PRESETS = stringPreferencesKey("video_filter_presets")
         val PULSE_FEED = booleanPreferencesKey("pulse_feed_enabled")
 
         // Home subscription feed rotation cursor
@@ -6172,6 +6174,28 @@ class PlayerPreferences(
     suspend fun setDeepFlowOnSearch(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.DEEP_FLOW_ON_SEARCH] = enabled
+        }
+    }
+
+    /** The picture filter in use, as JSON; null until the viewer has set one. */
+    val videoFilterParams: Flow<String?> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.VIDEO_FILTER_PARAMS] }
+
+    suspend fun setVideoFilterParams(json: String) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.VIDEO_FILTER_PARAMS] = json
+        }
+    }
+
+    /** The viewer's saved picture presets, as a JSON list. */
+    val videoFilterPresets: Flow<String?> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.VIDEO_FILTER_PRESETS] }
+
+    suspend fun setVideoFilterPresets(json: String) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.VIDEO_FILTER_PRESETS] = json
         }
     }
 

@@ -97,6 +97,7 @@ fun SettingsMenuDialog(
             PlayerSettingsPage.SubtitleStyle -> stringResource(R.string.subtitle_style)
             PlayerSettingsPage.Equalizer -> stringResource(R.string.equalizer)
             PlayerSettingsPage.SphericalDragSpeed -> stringResource(R.string.player_settings_spherical_drag_speed)
+            PlayerSettingsPage.VideoFilters -> stringResource(R.string.video_filters_title)
         }
     val backPage =
         when (currentPage) {
@@ -241,6 +242,10 @@ fun SettingsMenuDialog(
                     )
                 }
 
+                PlayerSettingsPage.VideoFilters -> {
+                    VideoFiltersPage()
+                }
+
                 PlayerSettingsPage.Equalizer -> {
                     val navigator = LocalMediaNavigator.current
                     EqQuickPanel(
@@ -293,6 +298,7 @@ enum class PlayerSettingsPage {
     SubtitleStyle,
     Equalizer,
     SphericalDragSpeed,
+    VideoFilters,
 }
 
 private val SheetContentVerticalPadding = 12.dp

@@ -38,6 +38,7 @@ import io.github.aedev.flow.data.repository.WatchRelatedPages
 import io.github.aedev.flow.data.repository.YouTubeRepository
 import io.github.aedev.flow.innertube.YouTube
 import io.github.aedev.flow.innertube.models.response.PlayerResponse
+import io.github.aedev.flow.player.filters.VideoFilterController
 import io.github.aedev.flow.player.analytics.PlaybackAnalyticsLogger
 import io.github.aedev.flow.player.analytics.RenderedFirstFrameListener
 import io.github.aedev.flow.player.analytics.SphericalVideoListener
@@ -167,6 +168,7 @@ class EnhancedPlayerManager private constructor() {
 
     // Core player components
     private var player: ExoPlayer? = null
+    private var videoFilterJob: kotlinx.coroutines.Job? = null
     private var trackSelector: DefaultTrackSelector? = null
     private var bandwidthMeter: DefaultBandwidthMeter? = null
     private var bandwidthSeedRecorder: BandwidthSeedRecorder? = null
@@ -930,6 +932,8 @@ class EnhancedPlayerManager private constructor() {
         }
 
         audioFeaturesManager?.setPlayer(player!!)
+        videoFilterJob?.cancel()
+        videoFilterJob = player?.let { VideoFilterController.attach(context.applicationContext, it, scope) }
 
         // Apply initial loop preference + restore remembered playback speed
         scope.launch {
@@ -3926,6 +3930,8 @@ class EnhancedPlayerManager private constructor() {
         bandwidthSeedRecorder = null
         viewportJob?.cancel()
         viewportJob = null
+        videoFilterJob?.cancel()
+        videoFilterJob = null
         player?.release()
         player = null
         playerFactory.clearPreferences()

@@ -26,6 +26,7 @@ internal data class SettingsHomeState(
     val selected: SettingsDestination?,
     val persona: FlowPersona?,
     val deepFlow: DeepFlowState,
+    val pulseEnabled: Boolean,
     /** Shown on the update row while a check the user started is running; null when idle. */
     val updateCheckingLabel: String?,
     /** Attached to the [selected] page's row, so a host can return focus to it. */
@@ -40,6 +41,7 @@ internal class SettingsHomeActions(
     val onSaveHistoryChange: (Boolean) -> Unit,
     val onScrobbleChange: (Boolean) -> Unit,
     val onShowOnSearchChange: (Boolean) -> Unit,
+    val onPulseChange: (Boolean) -> Unit,
     val onCheckForUpdates: () -> Unit,
 )
 
@@ -106,6 +108,12 @@ internal fun SettingsListScope.homeContent(
             checked = state.deepFlow.showOnSearch,
             onCheckedChange = actions.onShowOnSearchChange,
             icon = HomeRowIcons.DeepFlowOnSearch,
+        )
+        switch(
+            HomeIndex.pulseFeed,
+            checked = state.pulseEnabled,
+            onCheckedChange = actions.onPulseChange,
+            icon = HomeRowIcons.Pulse,
         )
         page(SettingsDestination.TOPICS)
     }

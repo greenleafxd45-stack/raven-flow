@@ -22,6 +22,7 @@ import io.github.aedev.flow.data.contentfilter.aislist.AiListMatcher
 import io.github.aedev.flow.data.contentfilter.isMembersOnly
 import io.github.aedev.flow.data.local.PlayerPreferences
 import io.github.aedev.flow.data.model.Video
+import io.github.aedev.flow.data.recommendation.pulse.PulseTracker
 import io.github.aedev.flow.utils.traced
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -2226,7 +2227,10 @@ class FlowNeuroEngine internal constructor(
         userSubs: Set<String>,
         minRelevance: Double = 0.0,
         trace: RankTrace? = null,
-    ): List<Video> = traced(TRACE_RANK) { rankTraced(candidates, userSubs, minRelevance, trace) }
+    ): List<Video> =
+        PulseTracker.rerank(appContext, traced(TRACE_RANK) { rankTraced(candidates, userSubs, minRelevance, trace) }) { v ->
+            topTopicsFor(v, 3)
+        }
 
     /** How far Home may move fading and passed subjects down, as the viewer's own opens allow. */
     internal fun allowLive(strength: LiveStrength) {
@@ -2515,6 +2519,7 @@ class FlowNeuroEngine internal constructor(
 
     suspend fun recordFeedImpressions(ids: List<String>) {
         if (ids.isEmpty()) return
+        if (!isLearningPaused()) PulseTracker.onImpressions(appContext, ids)
         withContext(Dispatchers.Default) { recordFeedImpressionsLocked(ids) }
     }
 
@@ -2578,6 +2583,8 @@ class FlowNeuroEngine internal constructor(
     ): BrainRevision? {
         // Deep Flow mode: freeze vector learning while active and not yet expired
         if (isLearningPaused()) return null
+
+        PulseTracker.onInteraction(appContext, video, interactionType, percentWatched) { v -> topTopicsFor(v, 3) }
 
         val idfSnapshot = withBrainLock { takeIdfSnapshot() }
         val videoVector = getOrExtractFeatures(video, idfSnapshot)

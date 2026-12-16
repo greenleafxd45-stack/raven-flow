@@ -493,6 +493,7 @@ class PlayerPreferences(
         val DEEP_FLOW_SAVE_HISTORY = booleanPreferencesKey("deep_flow_save_history")
         val DEEP_FLOW_SCROBBLE = booleanPreferencesKey("deep_flow_scrobble")
         val DEEP_FLOW_ON_SEARCH = booleanPreferencesKey("deep_flow_on_search")
+        val PULSE_FEED = booleanPreferencesKey("pulse_feed_enabled")
 
         // Home subscription feed rotation cursor
         val HOME_SUBS_ROTATION_CURSOR = intPreferencesKey("home_subs_rotation_cursor")
@@ -6171,6 +6172,17 @@ class PlayerPreferences(
     suspend fun setDeepFlowOnSearch(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.DEEP_FLOW_ON_SEARCH] = enabled
+        }
+    }
+
+    /** Off by default: Raven Pulse re-orders Home by what the viewer does, and marks what it moved. */
+    val pulseFeed: Flow<Boolean> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.PULSE_FEED] ?: false }
+
+    suspend fun setPulseFeed(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.PULSE_FEED] = enabled
         }
     }
 

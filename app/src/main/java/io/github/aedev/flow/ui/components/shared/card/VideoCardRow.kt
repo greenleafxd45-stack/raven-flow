@@ -36,11 +36,13 @@ internal fun VideoCardRow(
     // A negative count is the older "no count reported" sentinel; a row that declares itself
     // upcoming counts too. The badge and the metadata line read the same answer.
     val isUpcomingRow = video.isUpcoming || video.viewCount < 0L
+    val pulse = rememberPulseReason(video.id)
 
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
+                .pulseTint(pulse, MaterialTheme.shapes.medium)
                 .videoCardClickable(state, onClick)
                 .padding(
                     start = inset,
@@ -101,6 +103,7 @@ internal fun VideoCardRow(
 
             MembersOnlyLabel(video)
             (rememberAiListLabel(video) ?: reason)?.let { CardReasonLabel(it) }
+            pulse?.let { PulseMarkLabel(it) }
         }
 
         VideoCardSideActions(

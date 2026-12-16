@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
@@ -263,6 +264,42 @@ internal object PulseTracker {
         merged.putAll(reasons)
         while (merged.size > MAX_MARKS) merged.remove(merged.keys.first())
         _marks.value = merged
+    }
+
+    /** What Pulse learned, for the master backup; null when it has learned nothing yet. */
+    fun exportBytes(context: Context): ByteArray? {
+        attach(context)
+        return runBlocking {
+            ensureLoaded()
+            val snapshot = mutex.withLock { state }
+            if (snapshot.interactions == 0 && snapshot.channels.isEmpty()) {
+                null
+            } else {
+                Json.encodeToString(snapshot).toByteArray()
+            }
+        }
+    }
+
+    /** Puts back what a master backup held; what Pulse had learned since is replaced. */
+    suspend fun importBytes(
+        context: Context,
+        bytes: ByteArray,
+    ) {
+        attach(context)
+        val restored =
+            try {
+                Json { ignoreUnknownKeys = true }.decodeFromString<PulseState>(bytes.decodeToString())
+            } catch (e: Exception) {
+                Log.e(TAG, "Pulse memory in the backup could not be read", e)
+                return
+            }
+        ensureLoaded()
+        mutex.withLock { state = restored }
+        try {
+            store?.updateData { restored }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to save restored Pulse memory", e)
+        }
     }
 
     /** Clears what Pulse learned for this profile. */

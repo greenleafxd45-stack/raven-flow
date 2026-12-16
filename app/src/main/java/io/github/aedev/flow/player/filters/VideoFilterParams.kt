@@ -32,14 +32,12 @@ data class VideoFilterParams(
 ) {
     val isNeutral: Boolean
         get() =
-            abs(brightness) < EPS && abs(contrast - 1f) < EPS && abs(saturation - 1f) < EPS && abs(hue) < EPS &&
-                abs(gamma - 1f) < EPS && sharpness < EPS && abs(temperature) < EPS && abs(tint) < EPS &&
-                grade < EPS && vignette < EPS
-
-    private companion object {
-        const val EPS = 0.002f
-    }
+            abs(brightness) < NEUTRAL_EPS && abs(contrast - 1f) < NEUTRAL_EPS && abs(saturation - 1f) < NEUTRAL_EPS &&
+                abs(hue) < NEUTRAL_EPS && abs(gamma - 1f) < NEUTRAL_EPS && sharpness < NEUTRAL_EPS &&
+                abs(temperature) < NEUTRAL_EPS && abs(tint) < NEUTRAL_EPS && grade < NEUTRAL_EPS && vignette < NEUTRAL_EPS
 }
+
+private const val NEUTRAL_EPS = 0.002f
 
 @Serializable
 data class VideoFilterPreset(

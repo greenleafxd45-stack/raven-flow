@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Block
@@ -93,8 +95,8 @@ internal fun CommentFilterBar(
                 if (filters.blocked.isEmpty()) {
                     Text(stringResource(R.string.comments_blocked_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
-                    androidx.compose.foundation.lazy.LazyColumn {
-                        androidx.compose.foundation.lazy.items(filters.blocked.entries.toList(), key = { it.key }) { entry ->
+                    LazyColumn {
+                        items(filters.blocked.entries.toList(), key = { it.key }) { entry ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,

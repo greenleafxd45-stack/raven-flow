@@ -25,6 +25,30 @@ private class ExpressiveSplash(
 
 private val ExpressiveSplashes =
     mapOf(
+        ".IconRaven" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_Raven,
+                R.style.Theme_Flow_Starting_Dark_Raven,
+                R.style.Theme_Flow_Starting_Black_Raven,
+            ),
+        ".IconGecko" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_Gecko,
+                R.style.Theme_Flow_Starting_Dark_Gecko,
+                R.style.Theme_Flow_Starting_Black_Gecko,
+            ),
+        ".IconSpark" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_Spark,
+                R.style.Theme_Flow_Starting_Dark_Spark,
+                R.style.Theme_Flow_Starting_Black_Spark,
+            ),
+        ".IconBeetle" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_Beetle,
+                R.style.Theme_Flow_Starting_Dark_Beetle,
+                R.style.Theme_Flow_Starting_Black_Beetle,
+            ),
         ".IconExpressiveScallop" to
             ExpressiveSplash(
                 R.style.Theme_Flow_Starting_Light_Expressive_Scallop,

@@ -2,6 +2,10 @@ name: Raven Flow release APK
 
 on:
   workflow_dispatch:
+    inputs:
+      task:
+        description: 'Gradle task under :app (assembleGithubRelease builds the APK; compileGithubReleaseKotlin only checks the code)'
+        default: 'assembleGithubRelease'
   push:
     branches: [ main ]
     tags: [ 'v*' ]
@@ -34,13 +38,37 @@ jobs:
           echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > release.keystore
 
       - name: Build signed release APK
+        id: build
         env:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          GRADLE_TASK: ${{ inputs.task || 'assembleGithubRelease' }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleGithubRelease --stacktrace
+          set +e
+          read -ra ARGS <<< "$GRADLE_TASK"
+          ./gradlew ":app:${ARGS[0]}" "${ARGS[@]:1}" --stacktrace 2>&1 | tee build.log
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish error digest
+        if: always()
+        run: |
+          grep -nE "^e: | FAILED|FAILURE:|What went wrong|Execution failed|error:|AAPT|Unresolved reference|AssertionError|Expected|expected" -A3 build.log | head -600 > /tmp/ci-errors.txt || true
+          [ -s /tmp/ci-errors.txt ] || echo "no errors found; build code ${{ steps.build.outputs.code }}" > /tmp/ci-errors.txt
+          git config user.name ci
+          git config user.email ci@local
+          git checkout -q --orphan ci-logs
+          git rm -rf -q . || true
+          cp /tmp/ci-errors.txt ci-errors.txt
+          echo "${{ github.sha }} ${{ steps.build.outputs.code }}" > status.txt
+          git add ci-errors.txt status.txt
+          git commit -q -m "ci digest ${{ github.sha }}"
+          git push -q -f origin ci-logs
+
+      - name: Fail when the build failed
+        if: steps.build.outputs.code != '0'
+        run: exit 1
 
       - name: Verify signature
         run: |

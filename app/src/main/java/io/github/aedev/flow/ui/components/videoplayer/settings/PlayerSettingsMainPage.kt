@@ -80,7 +80,7 @@ internal fun PlayerSettingsMainPage(
     sphericalDragSpeed: Float? = null,
     onSaveFrame: (() -> Unit)? = null,
 ) {
-    val videoRows = if (onSaveFrame != null) VIDEO_ROWS + 1 else VIDEO_ROWS
+    val videoRows = if (onSaveFrame != null) VIDEO_ROWS + 2 else VIDEO_ROWS + 1
     val playbackRows = if (sponsorBlockSegmentCount > 0) PLAYBACK_ROWS + 1 else PLAYBACK_ROWS
     val qualityResolution =
         qualitySummaryResolution(
@@ -103,11 +103,17 @@ internal fun PlayerSettingsMainPage(
             shape = flowRowGroupShape(0, videoRows),
             onClick = { onNavigateToPage(PlayerSettingsPage.Quality) },
         )
+        FlowNavRow(
+            leadingIcon = Icons.Filled.Tune,
+            title = stringResource(R.string.video_filters_title),
+            shape = flowRowGroupShape(1, videoRows),
+            onClick = { onNavigateToPage(PlayerSettingsPage.VideoFilters) },
+        )
         if (onSaveFrame != null) {
             FlowNavRow(
                 leadingIcon = Icons.Filled.PhotoCamera,
                 title = stringResource(R.string.player_frame_save),
-                shape = flowRowGroupShape(1, videoRows),
+                shape = flowRowGroupShape(2, videoRows),
                 onClick = onSaveFrame,
             )
         }

@@ -56,6 +56,7 @@ internal fun SettingsHomeScreen(
 ) {
     val context = LocalContext.current
     val deepFlow by viewModel.deepFlow.collectAsStateWithLifecycle()
+    val pulseEnabled by viewModel.pulseEnabled.collectAsStateWithLifecycle()
     val persona by viewModel.persona.collectAsStateWithLifecycle()
     val updateCheck by viewModel.updateCheck.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -118,6 +119,7 @@ internal fun SettingsHomeScreen(
                         selected = selected,
                         persona = persona,
                         deepFlow = deepFlow,
+                        pulseEnabled = pulseEnabled,
                         updateCheckingLabel = checkingLabel.takeIf { updateCheck == UpdateCheckState.Checking },
                         selectedRowFocus = selectedRowFocus,
                     ),
@@ -130,6 +132,7 @@ internal fun SettingsHomeScreen(
                         onSaveHistoryChange = viewModel::setDeepFlowSaveToHistory,
                         onScrobbleChange = viewModel::setDeepFlowScrobble,
                         onShowOnSearchChange = viewModel::setDeepFlowOnSearch,
+                        onPulseChange = viewModel::setPulseEnabled,
                         onCheckForUpdates = viewModel::checkForUpdates,
                     ),
             )

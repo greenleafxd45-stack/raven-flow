@@ -26,6 +26,7 @@ import io.github.aedev.flow.data.profile.RollbackPart
 import io.github.aedev.flow.data.profile.SlicePart
 import io.github.aedev.flow.data.profile.seedFor
 import io.github.aedev.flow.data.recommendation.FlowNeuroEngine
+import io.github.aedev.flow.data.recommendation.pulse.PulseTracker
 import io.github.aedev.flow.innertube.YouTube
 import io.github.aedev.flow.notification.AutoBackupWorker
 import io.github.aedev.flow.platform.AppIconEntryPoint
@@ -95,6 +96,7 @@ private const val MASTER_APP_DATA_ENTRY = "app_data.json"
 private const val MASTER_ENGINE_ENTRY = "engine_brain.json"
 private const val MASTER_MUSIC_BRAIN_ENTRY = "music_brain.json"
 private const val MASTER_RECAP_ENTRY = "recap_stats.json"
+private const val MASTER_PULSE_ENTRY = "pulse_memory.json"
 private const val MASTER_FAVOURITE_ARTISTS_ENTRY = "favourite_artists.json"
 
 internal const val NO_LIKES = "no_likes"
@@ -309,6 +311,11 @@ class BackupRepository(
             if (favouriteArtists != null) {
                 zip.putNextEntry(ZipEntry(MASTER_FAVOURITE_ARTISTS_ENTRY))
                 zip.write(favouriteArtists)
+                zip.closeEntry()
+            }
+            PulseTracker.exportBytes(context)?.let { pulse ->
+                zip.putNextEntry(ZipEntry(MASTER_PULSE_ENTRY))
+                zip.write(pulse)
                 zip.closeEntry()
             }
         }
@@ -1481,6 +1488,7 @@ class BackupRepository(
                 var musicBrainBytes: ByteArray? = null
                 var recapBytes: ByteArray? = null
                 var favouriteArtistBytes: ByteArray? = null
+                var pulseBytes: ByteArray? = null
                 var contentPreferences: ContentPreferencesBackup? = null
 
                 context.contentResolver.openInputStream(uri)?.use { raw ->
@@ -1509,6 +1517,10 @@ class BackupRepository(
                                 MASTER_FAVOURITE_ARTISTS_ENTRY -> {
                                     favouriteArtistBytes = zip.readBytes()
                                 }
+
+                                MASTER_PULSE_ENTRY -> {
+                                    pulseBytes = zip.readBytes()
+                                }
                             }
                             zip.closeEntry()
                             entry = zip.nextEntry
@@ -1533,6 +1545,7 @@ class BackupRepository(
                 musicBrainBytes?.let { bytes -> onMusicBrain?.invoke(bytes) }
                 recapBytes?.let { bytes -> onRecap?.invoke(bytes) }
                 favouriteArtistBytes?.let { bytes -> onFavouriteArtists?.invoke(bytes) }
+                pulseBytes?.let { bytes -> PulseTracker.importBytes(context, bytes) }
 
                 contentPreferences?.let { preferences ->
                     FlowNeuroEngine.restoreContentPreferences(

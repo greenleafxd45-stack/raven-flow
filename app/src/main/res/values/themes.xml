@@ -85,6 +85,80 @@
         <item name="postSplashScreenTheme">@style/Theme.Flow</item>
     </style>
 
+    <!-- The Raven, Gecko, Spark and Beetle icons: their own art over their own tint, on every tone. -->
+    <style name="Theme.Flow.Starting.Light.Raven" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_fg_raven</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_raven</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Gecko" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_fg_gecko</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_gecko</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Spark" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_fg_spark</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_spark</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Beetle" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_fg_beetle</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_beetle</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Raven" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_fg_raven</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_raven</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Gecko" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_fg_gecko</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_gecko</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Spark" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_fg_spark</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_spark</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Beetle" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_fg_beetle</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_beetle</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Raven" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_fg_raven</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_raven</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Gecko" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_fg_gecko</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_gecko</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Spark" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_fg_spark</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_spark</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Beetle" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background_black</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_fg_beetle</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_bg_beetle</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+
     <!-- Material icons: launcher foreground over the icon tint, one base per icon. -->
     <style name="Theme.Flow.Starting.Material.Sky" parent="Theme.SplashScreen.IconBackground">
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>

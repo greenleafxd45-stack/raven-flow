@@ -56,6 +56,14 @@ internal object HomeIndex {
             section = R.string.settings_flow_engine_header,
             destination = home,
         )
+    val pulseFeed =
+        SettingEntry(
+            key = "home.pulse_feed",
+            title = R.string.pulse_feed_title,
+            summary = R.string.pulse_feed_subtitle,
+            section = R.string.settings_flow_engine_header,
+            destination = home,
+        )
     val checkForUpdates =
         SettingEntry(
             key = "home.updates",
@@ -75,5 +83,5 @@ internal object HomeIndex {
         )
 
     /** The persona card is found through Your taste's own destination entry, not listed twice. */
-    val all = listOf(deepFlow, deepFlowDuration, deepFlowHistory, deepFlowScrobble, deepFlowOnSearch, checkForUpdates, support)
+    val all = listOf(deepFlow, deepFlowDuration, deepFlowHistory, deepFlowScrobble, deepFlowOnSearch, pulseFeed, checkForUpdates, support)
 }

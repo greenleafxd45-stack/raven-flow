@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.data.model.Video
+import io.github.aedev.flow.data.recommendation.pulse.PulseReason
 import io.github.aedev.flow.ui.components.shared.ChannelAvatarStack
 import io.github.aedev.flow.ui.components.shared.LocalDpadNavigation
 import io.github.aedev.flow.ui.components.shared.videoMetadataLine
@@ -44,11 +45,14 @@ internal fun VideoCardStacked(
     val cardPreferences = LocalVideoCardPreferences.current
     val actions = LocalVideoCardActions.current
     val dense = density == VideoCardDensity.Dense
+    val pulse = rememberPulseReason(video.id)
+    val cardShape = stackedThumbnailShape(dense, fullBleed)
 
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
+                .pulseTint(pulse, cardShape)
                 .videoCardClickable(state, onClick)
                 .then(if (useInternalPadding) Modifier.padding(horizontal = density.inset) else Modifier),
     ) {
@@ -65,6 +69,7 @@ internal fun VideoCardStacked(
                 state = state,
                 showChannel = showChannel,
                 reason = reason,
+                pulse = pulse,
                 dense = true,
                 modifier =
                     Modifier
@@ -103,7 +108,7 @@ internal fun VideoCardStacked(
                     )
                 },
             ) {
-                StackedCardText(video = video, state = state, showChannel = showChannel, reason = reason, dense = false)
+                StackedCardText(video = video, state = state, showChannel = showChannel, reason = reason, pulse = pulse, dense = false)
             }
         }
 
@@ -131,6 +136,7 @@ private fun StackedCardText(
     state: VideoCardState,
     showChannel: Boolean,
     reason: String?,
+    pulse: PulseReason?,
     dense: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -167,6 +173,7 @@ private fun StackedCardText(
 
         MembersOnlyLabel(video)
         (rememberAiListLabel(video) ?: reason)?.let { CardReasonLabel(it) }
+        pulse?.let { PulseMarkLabel(it) }
     }
 }
 

@@ -493,6 +493,11 @@ class PlayerPreferences(
         val DEEP_FLOW_SAVE_HISTORY = booleanPreferencesKey("deep_flow_save_history")
         val DEEP_FLOW_SCROBBLE = booleanPreferencesKey("deep_flow_scrobble")
         val DEEP_FLOW_ON_SEARCH = booleanPreferencesKey("deep_flow_on_search")
+        val VIDEO_FILTER_PARAMS = stringPreferencesKey("video_filter_params")
+        val COMMENT_HIDE_SPONSORED = booleanPreferencesKey("comment_hide_sponsored")
+        val COMMENT_BLOCKED_CHANNELS = stringPreferencesKey("comment_blocked_channels")
+        val VIDEO_FILTER_PRESETS = stringPreferencesKey("video_filter_presets")
+        val PULSE_FEED = booleanPreferencesKey("pulse_feed_enabled")
 
         // Home subscription feed rotation cursor
         val HOME_SUBS_ROTATION_CURSOR = intPreferencesKey("home_subs_rotation_cursor")
@@ -6171,6 +6176,61 @@ class PlayerPreferences(
     suspend fun setDeepFlowOnSearch(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.DEEP_FLOW_ON_SEARCH] = enabled
+        }
+    }
+
+    /** Off by default: promotional comments are hidden from every comments list when this is on. */
+    val commentHideSponsored: Flow<Boolean> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.COMMENT_HIDE_SPONSORED] ?: false }
+
+    suspend fun setCommentHideSponsored(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.COMMENT_HIDE_SPONSORED] = enabled
+        }
+    }
+
+    /** Channels whose comments are hidden everywhere, as a JSON map of channel key to name. */
+    val commentBlockedChannels: Flow<String?> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.COMMENT_BLOCKED_CHANNELS] }
+
+    suspend fun setCommentBlockedChannels(json: String) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.COMMENT_BLOCKED_CHANNELS] = json
+        }
+    }
+
+    /** The picture filter in use, as JSON; null until the viewer has set one. */
+    val videoFilterParams: Flow<String?> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.VIDEO_FILTER_PARAMS] }
+
+    suspend fun setVideoFilterParams(json: String) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.VIDEO_FILTER_PARAMS] = json
+        }
+    }
+
+    /** The viewer's saved picture presets, as a JSON list. */
+    val videoFilterPresets: Flow<String?> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.VIDEO_FILTER_PRESETS] }
+
+    suspend fun setVideoFilterPresets(json: String) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.VIDEO_FILTER_PRESETS] = json
+        }
+    }
+
+    /** Off by default: Raven Pulse re-orders Home by what the viewer does, and marks what it moved. */
+    val pulseFeed: Flow<Boolean> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.PULSE_FEED] ?: false }
+
+    suspend fun setPulseFeed(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.PULSE_FEED] = enabled
         }
     }
 

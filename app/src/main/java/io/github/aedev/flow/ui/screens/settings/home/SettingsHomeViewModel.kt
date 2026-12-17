@@ -73,6 +73,14 @@ class SettingsHomeViewModel
                 state.copy(showOnSearch = onSearch)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DeepFlowState())
 
+        val pulseEnabled: StateFlow<Boolean> =
+            playerPreferences.pulseFeed
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
+
+        fun setPulseEnabled(enabled: Boolean) {
+            viewModelScope.launch { playerPreferences.setPulseFeed(enabled) }
+        }
+
         private val _persona = MutableStateFlow<FlowPersona?>(null)
         val persona: StateFlow<FlowPersona?> = _persona.asStateFlow()
 

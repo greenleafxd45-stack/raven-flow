@@ -81,3 +81,13 @@ jobs:
         with:
           name: RavenFlow-release-apk
           path: app/build/outputs/apk/github/release/*.apk
+
+      - name: Publish APKs as a release
+        if: inputs.task == '' || inputs.task == 'assembleGithubRelease'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: raven-pulse-${{ github.run_number }}
+          name: Raven Flow build ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          files: app/build/outputs/apk/github/release/*.apk

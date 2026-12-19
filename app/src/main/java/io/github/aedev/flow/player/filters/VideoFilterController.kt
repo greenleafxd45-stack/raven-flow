@@ -184,17 +184,24 @@ object VideoFilterController {
                     }
                 }
             handler.post { player.addListener(guard) }
+            // Any call to setVideoEffects, even with an empty list, moves the player onto Media3's separate
+            // effects pipeline for good. So a picture that was never filtered is never touched: the player
+            // keeps its normal path, with its normal zoom and fit, until a filter is actually switched on.
+            var engaged = false
             try {
                 state
                     .map { !it.isNeutral }
                     .distinctUntilChanged()
                     .collect { active ->
-                        note("effects ${if (active) "on" else "off"} (one GPU pass, no size changes)")
-                        handler.post {
-                            try {
-                                player.setVideoEffects(if (active) listOf(VideoFilterEffect()) else emptyList())
-                            } catch (e: Exception) {
-                                Log.e(TAG, "Failed to set video effects; playing without the filter", e)
+                        if (active || engaged) {
+                            engaged = true
+                            note("effects ${if (active) "on" else "off"}")
+                            handler.post {
+                                try {
+                                    player.setVideoEffects(if (active) listOf(VideoFilterEffect()) else emptyList())
+                                } catch (e: Exception) {
+                                    Log.e(TAG, "Failed to set video effects; playing without the filter", e)
+                                }
                             }
                         }
                     }

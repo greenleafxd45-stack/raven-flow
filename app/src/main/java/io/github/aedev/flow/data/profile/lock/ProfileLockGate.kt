@@ -2,6 +2,7 @@ package io.github.aedev.flow.data.profile.lock
 
 import android.content.Context
 import android.os.Handler
+import android.util.Log
 import android.os.Looper
 import android.os.SystemClock
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -56,8 +57,15 @@ object ProfileLockGate {
         }
         appContext = context.applicationContext
         scope.launch {
-            ProfileLockStore.ensureLoaded(appContext)
-            _locked.value = ProfileLockStore.hasLock(profileId(appContext))
+            // Whatever goes wrong here, the app must still open; it is never left waiting on the lock.
+            _locked.value =
+                try {
+                    ProfileLockStore.ensureLoaded(appContext)
+                    ProfileLockStore.hasLock(profileId(appContext))
+                } catch (e: Exception) {
+                    Log.e("ProfileLockGate", "Could not read the profile lock; opening without it", e)
+                    false
+                }
         }
         Handler(Looper.getMainLooper()).post {
             ProcessLifecycleOwner.get().lifecycle.addObserver(

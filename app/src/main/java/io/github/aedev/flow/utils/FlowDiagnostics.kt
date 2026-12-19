@@ -83,6 +83,7 @@ object FlowDiagnostics {
             appendLine()
             appendLine(buildDeviceInfo(context))
             appendLine()
+            appendLine(io.github.aedev.flow.player.filters.VideoFilterController.diagnosticsText())
             appendLine("=".repeat(60))
             appendLine("SESSION LOGS  (W/E level, current session)")
             appendLine("=".repeat(60))

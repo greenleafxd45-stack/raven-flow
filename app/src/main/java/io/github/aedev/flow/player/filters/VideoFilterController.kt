@@ -34,6 +34,7 @@ object VideoFilterController {
     private const val TAG = "VideoFilterController"
     private const val SAVE_DELAY_MS = 600L
     private const val MAX_PRESETS = 40
+    private const val MAX_EVENTS = 40
 
     private val json = Json { ignoreUnknownKeys = true }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -51,6 +52,29 @@ object VideoFilterController {
 
     @Volatile private var loaded = false
     private var saveJob: Job? = null
+
+    private val events = ArrayDeque<String>()
+
+    private fun note(message: String) {
+        val stamp = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(java.util.Date())
+        synchronized(events) {
+            events.addLast("$stamp $message")
+            while (events.size > MAX_EVENTS) events.removeFirst()
+        }
+    }
+
+    /** The filter's state and its last few events, for the diagnostics report. */
+    fun diagnosticsText(): String =
+        buildString {
+            val p = state.value
+            appendLine("Raven Flow picture filters:")
+            appendLine(
+                "active=${!p.isNeutral} brightness=${p.brightness} contrast=${p.contrast} saturation=${p.saturation} hue=${p.hue} " +
+                    "gamma=${p.gamma} sharpness=${p.sharpness} temperature=${p.temperature} tint=${p.tint} grade=${p.grade} " +
+                    "vignette=${p.vignette} presets=${_customPresets.value.size}",
+            )
+            synchronized(events) { events.forEach { appendLine(it) } }
+        }
 
     /** Loads what was saved the last time, once. */
     suspend fun ensureLoaded(context: Context) {
@@ -153,6 +177,7 @@ object VideoFilterController {
                         val fromFilter = generateSequence<Throwable>(error) { it.cause }.any { it is VideoFrameProcessingException }
                         if (!fromFilter) return
                         Log.e(TAG, "The video filter failed on this device; turning it off", error)
+                        note("GPU filter failed (${error.errorCodeName}); filter turned off")
                         set(VideoFilterParams(), persist = context.applicationContext)
                         player.setVideoEffects(emptyList())
                         player.prepare()
@@ -164,6 +189,7 @@ object VideoFilterController {
                     .map { !it.isNeutral }
                     .distinctUntilChanged()
                     .collect { active ->
+                        note("effects ${if (active) "on" else "off"} (one GPU pass, no size changes)")
                         handler.post {
                             try {
                                 player.setVideoEffects(if (active) listOf(VideoFilterEffect()) else emptyList())
